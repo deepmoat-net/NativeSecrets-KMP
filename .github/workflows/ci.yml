@@ -7,34 +7,90 @@ on:
     branches: [ development, master ]
 
 jobs:
-  build:
+  lint:
+    name: Lint (Detekt)
     runs-on: ubuntu-latest
-    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'gradle'
-
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-
       - name: Run Detekt
         run: ./gradlew detekt
 
+  plugin-tests:
+    name: Plugin Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
       - name: Run Plugin Tests
         run: ./gradlew :plugin:test
-
       - name: Validate Plugin
         run: ./gradlew :plugin:validatePlugins
 
-      - name: Build Android Sample
-        run: ./gradlew :sample:android:app:assembleDebug
+  sample-builds:
+    name: Build ${{ matrix.target }} Sample
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Android, KMP-Android, KMP-Desktop, KMP-Web]
+        include:
+          - target: Android
+            tasks: ":sample:android:app:assembleDebug"
+          - target: KMP-Android
+            tasks: ":sample:kmp:androidApp:assembleDebug"
+          - target: KMP-Desktop
+            tasks: ":sample:kmp:desktopApp:assemble"
+          - target: KMP-Web
+            tasks: ":sample:kmp:webApp:wasmJsBrowserDistribution :sample:kmp:webApp:jsBrowserDistribution"
 
-      - name: Build KMP Desktop Sample
-        run: ./gradlew :sample:kmp:desktopApp:assemble
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build Samples
+        run: ./gradlew ${{ matrix.tasks }}
+
+  # Collector job to simplify branch protection rules.
+  # Require only THIS job in your GitHub settings.
+  check:
+    name: Check, Test & Build
+    needs: [lint, plugin-tests, sample-builds]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check status
+        run: |
+          if [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.plugin-tests.result }}" != "success" ] || \
+             [ "${{ needs.sample-builds.result }}" != "success" ]; then
+            echo "One or more jobs failed."
+            exit 1
+          fi
+          echo "All jobs passed!"
