@@ -1,12 +1,16 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_release:
+        description: 'Create a Git tag for this release?'
+        type: boolean
+        default: true
 
 jobs:
   release:
+    if: github.ref_name == 'master'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -27,17 +31,25 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Verify Tag is on master branch
-        run: |
-          git fetch origin master
-          if ! git merge-base --is-ancestor ${{ github.sha }} origin/master; then
-            echo "::error::Release tags must be pushed to the 'master' branch. This commit is not on 'master'."
-            exit 1
-          fi
-
       - name: Extract Version
         id: get_version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+        run: |
+          # Parse version from build.gradle.kts
+          VERSION=$(grep "version =" plugin/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "TAG=v$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create and Push Tag
+        if: github.event.inputs.tag_release == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "${{ steps.get_version.outputs.TAG }}" >/dev/null 2>&1; then
+            echo "Tag ${{ steps.get_version.outputs.TAG }} already exists. Skipping tag creation."
+          else
+            git tag ${{ steps.get_version.outputs.TAG }}
+            git push origin ${{ steps.get_version.outputs.TAG }}
+          fi
 
       - name: Publish to Gradle Plugin Portal
         env:
@@ -52,8 +64,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
+          tag_name: ${{ steps.get_version.outputs.TAG }}
+          name: Release ${{ steps.get_version.outputs.TAG }}
           generate_release_notes: true
           draft: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(steps.get_version.outputs.VERSION, '-') }}
