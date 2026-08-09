@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION @CMAKE_VERSION@)
+project(@LIBRARY_NAME@)
+add_library(@LIBRARY_NAME@ SHARED @CPP_FILE@ @JNI_BRIDGE_FILE@)
+find_library(log-lib log)
+target_link_libraries(@LIBRARY_NAME@ ${log-lib})

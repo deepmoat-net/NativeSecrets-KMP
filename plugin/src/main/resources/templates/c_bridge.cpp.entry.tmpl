@@ -1,0 +1,4 @@
+const char* get_@KEY@() {
+    static std::string value = @NAMESPACE@::@KEY@();
+    return value.c_str();
+}

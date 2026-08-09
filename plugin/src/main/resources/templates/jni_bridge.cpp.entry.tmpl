@@ -1,0 +1,4 @@
+JNIEXPORT jstring JNICALL
+Java_@JNI_PACKAGE@_@OBJECT_NAME@_native@JNI_KEY@(JNIEnv *env, jobject thiz) {
+    return env->NewStringUTF(@NAMESPACE@::@KEY@().c_str());
+}

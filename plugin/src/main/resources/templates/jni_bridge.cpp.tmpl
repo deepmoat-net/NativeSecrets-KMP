@@ -1,0 +1,10 @@
+#if defined(__ANDROID__) || defined(JNI_H_AVAILABLE)
+#include <jni.h>
+#include "@HEADER_FILE@"
+
+extern "C" {
+
+@ENTRIES@
+
+}
+#endif

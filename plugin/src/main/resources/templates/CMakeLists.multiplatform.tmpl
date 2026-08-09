@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION @CMAKE_VERSION@)
+project(@LIBRARY_NAME@)
+
+set(SOURCE_FILES @CPP_FILE@)
+
+if(ANDROID)
+    list(APPEND SOURCE_FILES @JNI_BRIDGE_FILE@)
+    find_library(log-lib log)
+elseif(APPLE)
+    list(APPEND SOURCE_FILES @C_BRIDGE_FILE@)
+else()
+    # Assuming Desktop JVM for other platforms
+    list(APPEND SOURCE_FILES @JNI_BRIDGE_FILE@)
+endif()
+
+add_library(@LIBRARY_NAME@ SHARED ${SOURCE_FILES})
+
+if(ANDROID)
+    target_link_libraries(@LIBRARY_NAME@ ${log-lib})
+endif()

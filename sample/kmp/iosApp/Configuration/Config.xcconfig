@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=NativeSecretsKMPSampleApp
+PRODUCT_BUNDLE_IDENTIFIER=net.deepmoat.nativesecrets.sample.kmp.NativeSecretsKMPSampleApp$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0

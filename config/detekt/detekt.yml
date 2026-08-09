@@ -1,0 +1,76 @@
+build:
+  maxIssues: 0
+  excludeCorrectable: false
+  weights:
+    # complexity: 2
+    # LongParameterList: 1
+    # style: 1
+    # comments: 1
+
+config:
+  validation: true
+  warningsAsErrors: false
+  checkExhaustiveness: false
+  # Simplified excludes to avoid regex parsing issues in the Gradle task
+  excludes: "build,resources"
+
+complexity:
+  active: true
+  LongParameterList:
+    active: true
+    functionThreshold: 10
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+  LargeClass:
+    active: true
+    threshold: 600
+  LongMethod:
+    active: true
+    threshold: 100 # Relaxed for UI code
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 15
+    ignoreAnnotated: ['Composable']
+
+naming:
+  active: true
+  FunctionNaming:
+    active: true
+    functionPattern: '[a-z][a-zA-Z0-9]*'
+    ignoreAnnotated: ['Composable'] # Allow PascalCase for Composables
+  ConstructorParameterNaming:
+    active: true
+    parameterPattern: '[a-z][A-Za-z0-9]*'
+  VariableNaming:
+    active: true
+    variablePattern: '[a-z][A-Za-z0-9]*'
+  MatchingDeclarationName:
+    active: true
+
+style:
+  active: true
+  MagicNumber:
+    active: true
+    excludes: ['hash', 'hashCode', 'Color', 'dp', 'sp', 'em', 'weight']
+    ignoreAnnotation: true
+    ignoreEnums: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+  UnusedPrivateMember:
+    active: true
+    allowedNames: '(_|ignored|expected)'
+
+potential-bugs:
+  active: true
+
+performance:
+  active: true
+  SpreadOperator:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**'] # Allow in tests
+
+formatting:
+  active: true
+  android: true
+  autoCorrect: true
