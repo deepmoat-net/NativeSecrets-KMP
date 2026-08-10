@@ -1,3 +1,5 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
     `java-gradle-plugin`
     `kotlin-dsl`
@@ -29,6 +31,12 @@ gradlePlugin {
             description = "Securely hide secrets in native C++ code for Android and KMP projects."
             tags.set(listOf("security", "secrets", "kmp", "android", "obfuscation"))
             implementationClass = "net.deepmoat.nativesecrets.NativeSecretsPlugin"
+
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }
